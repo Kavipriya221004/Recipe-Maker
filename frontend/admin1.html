@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Page - Recipe Maker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 0;
+            text-align: center;
+        }
+        nav {
+            margin: 20px 0;
+            background-color: #333;
+        }
+        nav ul {
+            list-style-type: none;
+        }
+        nav ul li {
+            display: inline;
+            margin-right: 10px;
+        }
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            padding: 10px;
+            display: inline-block;
+        }
+        nav ul li a:hover {
+            background-color: #575757;
+        }
+        main {
+            display: flex;
+            justify-content: space-between;
+        }
+        .form-section,
+        .recipe-list {
+            background-color: white;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 45%;
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+        form label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        form input,
+        form textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        form button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        form button:hover {
+            background-color: #45a049;
+        }
+        .recipe-item {
+            background-color: #fff;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .recipe-item button {
+            background-color: green;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .recipe-item button:hover {
+            background-color: #e53935;
+        }
+        footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Admin Dashboard - Recipe Maker</h1>
+        </header>
+        <nav>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Add Recipe</a></li>
+                <li><a href="#">Manage Recipes</a></li>
+                <li><a href="admin-login.html">Logout</a></li>
+            </ul>
+        </nav>
+        <main>
+            <section class="form-section">
+                <h2>Add a New Recipe</h2>
+                <form id="recipe-form">
+                    <label for="title">Recipe Title:</label>
+                    <input type="text" id="title" name="title" required>
+
+                    <label for="ingredients">Ingredients:</label>
+                    <table id="ingredients-table">
+                        <thead>
+                            <tr>
+                                <th>Ingredient</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                    <button type="button" onclick="addRow()">Add Ingredient</button>
+
+                    <label for="instructions">Instructions:</label>
+                    <textarea id="instructions" name="instructions" required></textarea>
+                    <button type="submit">Add Recipe</button>
+                </form>
+            </section>
+            <section class="recipe-list">
+                <h2>Manage Recipes</h2>
+            </section>
+        </main>
+        <footer>
+            <p>&copy; 2024 Recipe Maker</p>
+        </footer>
+    </div>
+
+    <script>
+        // Function to add a new row to the ingredients table
+        function addRow() {
+            const table = document.getElementById("ingredients-table").getElementsByTagName('tbody')[0];
+            const newRow = table.insertRow();
+            const ingredientCell = newRow.insertCell(0);
+            const quantityCell = newRow.insertCell(1);
+            const unitCell = newRow.insertCell(2);
+            const actionCell = newRow.insertCell(3);
+
+            ingredientCell.innerHTML = '<input type="text" name="ingredient" required>';
+            quantityCell.innerHTML = '<input type="text" name="quantity" required>';
+            unitCell.innerHTML = '<input type="text" name="unit" required>';
+            actionCell.innerHTML = '<button type="button" onclick="deleteRow(this)">Delete</button>';
+        }
+
+        // Function to delete a row from the ingredients table
+        function deleteRow(button) {
+            const row = button.parentNode.parentNode;
+            row.parentNode.removeChild(row);
+        }
+
+        // Fetch all recipes and display them in the "Manage Recipes" section
+        async function fetchRecipes() {
+            try {
+                const response = await fetch('http://localhost:4000/recipes');
+                const recipes = await response.json();
+                const recipeList = document.querySelector(".recipe-list");
+
+                recipes.forEach(recipe => {
+                    addRecipe(recipe.recipe_name, recipe.ingredients, recipe.description, recipe._id);
+                });
+            } catch (error) {
+                console.error('Error fetching recipes:', error);
+            }
+        }
+
+        // Function to add a recipe to the "Manage Recipes" section
+        function addRecipe(title, ingredients, instructions, id) {
+            const recipeList = document.querySelector(".recipe-list");
+            const recipeItem = document.createElement("div");
+            recipeItem.classList.add("recipe-item");
+
+            const recipeContent = document.createElement("div");
+            const recipeTitle = document.createElement("h3");
+            recipeTitle.textContent = title;
+            recipeContent.appendChild(recipeTitle);
+
+            const recipeDetails = document.createElement("div");
+            recipeDetails.classList.add("recipe-details");
+
+            const ingredientList = document.createElement("ul");
+            ingredients.forEach(({ name, quantity, unit }) => {
+                const listItem = document.createElement("li");
+                listItem.textContent = `${name} - ${quantity} ${unit}`;
+                ingredientList.appendChild(listItem);
+            });
+
+            recipeDetails.appendChild(ingredientList);
+            recipeContent.appendChild(recipeDetails);
+
+            const recipeInstructions = document.createElement("p");
+            recipeInstructions.textContent = instructions;
+            recipeContent.appendChild(recipeInstructions);
+
+            recipeItem.appendChild(recipeContent);
+
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+            editButton.onclick = () => editRecipe(recipeItem, title, ingredients, instructions);
+            recipeItem.appendChild(editButton);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+            deleteButton.onclick = async () => {
+                await deleteRecipe(id);
+                recipeItem.remove();
+            };
+            recipeItem.appendChild(deleteButton);
+
+            recipeList.appendChild(recipeItem);
+        }
+
+        // Function to handle form submission
+        document.getElementById("recipe-form").addEventListener("submit", async function(event) {
+            event.preventDefault();
+            const title = document.getElementById("title").value;
+            const instructions = document.getElementById("instructions").value;
+            const ingredientsTable = document.getElementById("ingredients-table").getElementsByTagName('tbody')[0];
+            const ingredients = [];
+            for (let i = 0; i < ingredientsTable.rows.length; i++) {
+                const row = ingredientsTable.rows[i];
+                const ingredient = row.cells[0].getElementsByTagName('input')[0].value;
+                const quantity = row.cells[1].getElementsByTagName('input')[0].value;
+                const unit = row.cells[2].getElementsByTagName('input')[0].value;
+                ingredients.push({ name: ingredient, quantity, unit });
+            }
+
+            const recipeData = {
+                recipe_name: title,
+                ingredients: ingredients,
+                description: instructions
+            };
+
+            try {
+                const response = await fetch("http://localhost:4000/recipe/create-recipe", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(recipeData)
+                });
+                const data = await response.json();
+                console.log('Success:', data);
+                addRecipe(recipeData.recipe_name, recipeData.ingredients, recipeData.description, data._id);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+
+            document.getElementById("recipe-form").reset();
+            ingredientsTable.innerHTML = "";
+        });
+
+        // Function to delete a recipe from the backend
+        async function deleteRecipe(id) {
+            try {
+                const response = await fetch(`http://localhost:4000/recipe/delete-recipe/${id}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                console.log('Recipe deleted:', data);
+            } catch (error) {
+                console.error('Error deleting recipe:', error);
+            }
+        }
+
+        // Function to edit a recipe (populate form with existing data)
+        function editRecipe(recipeItem, title, ingredients, instructions) {
+            recipeItem.remove();
+            document.getElementById("title").value = title;
+            document.getElementById("instructions").value = instructions;
+
+            const ingredientsTable = document.getElementById("ingredients-table").getElementsByTagName('tbody')[0];
+            ingredientsTable.innerHTML = "";
+            ingredients.forEach(({ name, quantity, unit }) => {
+                const newRow = ingredientsTable.insertRow();
+                const ingredientCell = newRow.insertCell(0);
+                const quantityCell = newRow.insertCell(1);
+                const unitCell = newRow.insertCell(2);
+                const actionCell = newRow.insertCell(3);
+
+                ingredientCell.innerHTML = `<input type="text" name="ingredient" value="${name}" required>`;
+                quantityCell.innerHTML = `<input type="text" name="quantity" value="${quantity}" required>`;
+                unitCell.innerHTML = `<input type="text" name="unit" value="${unit}" required>`;
+                actionCell.innerHTML = '<button type="button" onclick="deleteRow(this)">Delete</button>';
+            });
+        }
+
+    
+        fetchRecipes();
+    </script>
+</body>
+</html>
